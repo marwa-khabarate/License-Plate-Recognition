@@ -16,3 +16,6 @@ tqdm>=4.66
 
 # OCR préentraîné sur CPU
 onnxruntime==1.32.0
+
+# Interface graphique (Tkinter inclus dans Python sur Windows)
+Pillow>=10.0

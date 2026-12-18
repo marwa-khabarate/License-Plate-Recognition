@@ -80,6 +80,20 @@ pip install -r requirements.txt
 > Sur une machine sans GPU, `pip` installe une version de PyTorch qui fonctionne sur CPU (macOS ARM : wheel standard). Sous Linux, pour éviter le téléchargement de CUDA :
 > `pip install torch --index-url https://download.pytorch.org/whl/cpu` avant `pip install -r requirements.txt`.
 
+## Interface graphique
+
+L'interface de bureau permet de choisir une image, de lancer la détection et la lecture, de comparer l'image originale et l'image annotée, puis d'enregistrer le résultat. Elle fonctionne sur CPU et propose le SVM du sujet 6 ainsi que l'OCR amélioré.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.gui
+```
+
+Pour ouvrir directement une image :
+
+```powershell
+.\.venv\Scripts\python.exe -m src.gui --image data/raw/images/Cars215.png
+```
+
 ## Téléchargement du dataset
 
 ### Option A — API Kaggle (recommandée)

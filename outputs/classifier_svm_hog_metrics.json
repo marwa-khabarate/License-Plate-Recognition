@@ -1,0 +1,107 @@
+{
+  "classifier": "svm",
+  "features": "hog",
+  "seed": 42,
+  "training_plates": 27,
+  "training_characters": 218,
+  "augmented_training_characters": 436,
+  "classes": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "J",
+    "K",
+    "L",
+    "M",
+    "N",
+    "O",
+    "P",
+    "R",
+    "S",
+    "T",
+    "U",
+    "V",
+    "W",
+    "X",
+    "Y",
+    "Z"
+  ],
+  "test_plates": 9,
+  "test_characters_aligned": 40,
+  "test_labels_unseen_in_training": [],
+  "character_accuracy_aligned": 0.825,
+  "character_f1_macro_aligned": 0.7691428571428571,
+  "plate_exact_matches": 3,
+  "plates": [
+    {
+      "crop": "Cars34_0.png",
+      "expected": "DL7CN5617",
+      "predicted": "1DL7CN5G17",
+      "exact_match": false
+    },
+    {
+      "crop": "Cars42_0.png",
+      "expected": "BYHM136",
+      "predicted": "BYNMI35",
+      "exact_match": false
+    },
+    {
+      "crop": "Cars50_0.png",
+      "expected": "PU18BES",
+      "predicted": "PU18BA5",
+      "exact_match": false
+    },
+    {
+      "crop": "Cars63_0.png",
+      "expected": "BIGTEAM",
+      "predicted": "1AH1",
+      "exact_match": false
+    },
+    {
+      "crop": "Cars78_0.png",
+      "expected": "KL54A2670",
+      "predicted": "KL54A2670",
+      "exact_match": true
+    },
+    {
+      "crop": "Cars144_0.png",
+      "expected": "PEN15",
+      "predicted": "PEN15",
+      "exact_match": true
+    },
+    {
+      "crop": "Cars197_0.png",
+      "expected": "LR33TEE",
+      "predicted": "MLR3BT5C",
+      "exact_match": false
+    },
+    {
+      "crop": "Cars223_0.png",
+      "expected": "VHB431",
+      "predicted": "MHB451",
+      "exact_match": false
+    },
+    {
+      "crop": "Cars344_0.png",
+      "expected": "GOOGLE",
+      "predicted": "GOOGLE",
+      "exact_match": true
+    }
+  ]
+}

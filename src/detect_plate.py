@@ -16,7 +16,7 @@ Sorties (mode dataset) :
 
 Usage :
     python -m src.detect_plate --split val            # toutes les images du split val
-    python -m src.detect_plate --split all            # train + val (utile pour annoter les caractères)
+    python -m src.detect_plate --split all            # toutes les partitions
     python -m src.detect_plate --image chemin/vers/voiture.png
 """
 
@@ -260,7 +260,7 @@ def _save_examples(examples: list, out_path: Path = OUTPUTS_DIR / "detect_plate_
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     g = p.add_mutually_exclusive_group(required=True)
-    g.add_argument("--split", choices=["train", "val", "all"])
+    g.add_argument("--split", choices=["train", "val", "test", "all"])
     g.add_argument("--image", type=Path)
     p.add_argument("--weights", type=Path, default=DEFAULT_WEIGHTS)
     p.add_argument("--conf", type=float, default=DEFAULT_CONF)

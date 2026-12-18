@@ -31,7 +31,7 @@ from pathlib import Path, PurePosixPath
 
 from src.paths import KAGGLE_DATASET, RAW_ANNOTATIONS_DIR, RAW_DIR, RAW_IMAGES_DIR
 
-PUBLIC_URL = f"https://www.kaggle.com/api/v1/datasets/download/{KAGGLE_DATASET}"
+PUBLIC_URL = f"https://api.kaggle.com/v1/datasets/download/{KAGGLE_DATASET}"
 EXPECTED_COUNT = 433
 
 

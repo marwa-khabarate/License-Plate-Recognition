@@ -1,0 +1,208 @@
+{
+  "split": "test",
+  "images": 28,
+  "images_with_detection": 27,
+  "plate_exact_matches": 7,
+  "plates_with_expected_length": 20,
+  "aligned_characters": 142,
+  "character_accuracy_aligned": 0.8098591549295775,
+  "character_error_rate": 0.25961538461538464,
+  "plates": [
+    {
+      "image": "Cars101.png",
+      "expected": "HR26BC5514",
+      "predicted": "HR26BC5SI4",
+      "detected": true,
+      "exact_match": false
+    },
+    {
+      "image": "Cars129.png",
+      "expected": "OPECLOL",
+      "predicted": "0PECLOL",
+      "detected": true,
+      "exact_match": false
+    },
+    {
+      "image": "Cars156.png",
+      "expected": "PRIVATE",
+      "predicted": "PR1VATE",
+      "detected": true,
+      "exact_match": false
+    },
+    {
+      "image": "Cars157.png",
+      "expected": "PTB557K",
+      "predicted": "",
+      "detected": false,
+      "exact_match": false
+    },
+    {
+      "image": "Cars166.png",
+      "expected": "IMACAR",
+      "predicted": "THACAR",
+      "detected": true,
+      "exact_match": false
+    },
+    {
+      "image": "Cars175.png",
+      "expected": "DL1N4268",
+      "predicted": "426BDLA",
+      "detected": true,
+      "exact_match": false
+    },
+    {
+      "image": "Cars183.png",
+      "expected": "BRIT0001",
+      "predicted": "BR1T0001",
+      "detected": true,
+      "exact_match": false
+    },
+    {
+      "image": "Cars215.png",
+      "expected": "MH20CH9984",
+      "predicted": "CH9984",
+      "detected": true,
+      "exact_match": false
+    },
+    {
+      "image": "Cars222.png",
+      "expected": "26SPF4",
+      "predicted": "26SPF4",
+      "detected": true,
+      "exact_match": true
+    },
+    {
+      "image": "Cars226.png",
+      "expected": "TN19S4523",
+      "predicted": "TAM19S4523",
+      "detected": true,
+      "exact_match": false
+    },
+    {
+      "image": "Cars240.png",
+      "expected": "1CDAF",
+      "predicted": "1CDAF",
+      "detected": true,
+      "exact_match": true
+    },
+    {
+      "image": "Cars248.png",
+      "expected": "MH12DE1433",
+      "predicted": "MH12DE1433",
+      "detected": true,
+      "exact_match": true
+    },
+    {
+      "image": "Cars258.png",
+      "expected": "KA01AC5957",
+      "predicted": "1AC5957M0",
+      "detected": true,
+      "exact_match": false
+    },
+    {
+      "image": "Cars286.png",
+      "expected": "MIDLYPH",
+      "predicted": "MYDLYPH",
+      "detected": true,
+      "exact_match": false
+    },
+    {
+      "image": "Cars302.png",
+      "expected": "KL01CC50",
+      "predicted": "KL01CC50",
+      "detected": true,
+      "exact_match": true
+    },
+    {
+      "image": "Cars306.png",
+      "expected": "LAWYER",
+      "predicted": "LAWYER",
+      "detected": true,
+      "exact_match": true
+    },
+    {
+      "image": "Cars307.png",
+      "expected": "M906090K",
+      "predicted": "M9O6090K",
+      "detected": true,
+      "exact_match": false
+    },
+    {
+      "image": "Cars324.png",
+      "expected": "V12LAF",
+      "predicted": "MV12LAF",
+      "detected": true,
+      "exact_match": false
+    },
+    {
+      "image": "Cars33.png",
+      "expected": "OX65AWD",
+      "predicted": "0X65AWD",
+      "detected": true,
+      "exact_match": false
+    },
+    {
+      "image": "Cars331.png",
+      "expected": "HR26CB1900",
+      "predicted": "HR26C810",
+      "detected": true,
+      "exact_match": false
+    },
+    {
+      "image": "Cars344.png",
+      "expected": "GOOGLE",
+      "predicted": "G0OGLE",
+      "detected": true,
+      "exact_match": false
+    },
+    {
+      "image": "Cars37.png",
+      "expected": "FAST",
+      "predicted": "FAST",
+      "detected": true,
+      "exact_match": true
+    },
+    {
+      "image": "Cars381.png",
+      "expected": "2089563",
+      "predicted": "2081563",
+      "detected": true,
+      "exact_match": false
+    },
+    {
+      "image": "Cars392.png",
+      "expected": "DZVG49",
+      "predicted": "DZVRG49",
+      "detected": true,
+      "exact_match": false
+    },
+    {
+      "image": "Cars50.png",
+      "expected": "PU18BES",
+      "predicted": "PU18BES",
+      "detected": true,
+      "exact_match": true
+    },
+    {
+      "image": "Cars65.png",
+      "expected": "ORINNIE",
+      "predicted": "0R1NNTE",
+      "detected": true,
+      "exact_match": false
+    },
+    {
+      "image": "Cars97.png",
+      "expected": "KA05MG1909",
+      "predicted": "05MG1101KA",
+      "detected": true,
+      "exact_match": false
+    },
+    {
+      "image": "Cars98.png",
+      "expected": "YWORRY",
+      "predicted": "YWOKKY",
+      "detected": true,
+      "exact_match": false
+    }
+  ]
+}

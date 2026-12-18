@@ -1,32 +1,27 @@
-"""Phase 3a — Extraction de caractéristiques des caractères segmentés.
-
-Deux familles de features à comparer :
-    - pixels bruts : caractère redimensionné en 20x20 (ou 28x28), normalisé dans [0, 1],
-      puis aplati (400 ou 784 dimensions) ;
-    - HOG (skimage.feature.hog) sur le même caractère redimensionné.
-"""
+"""Extraction de caractéristiques sur les caractères blancs sur fond noir."""
 
 from __future__ import annotations
 
+import cv2
 import numpy as np
+from skimage.feature import hog
 
-CHAR_SIZE = 20  # ou 28
+CHAR_SIZE = 20
 
 
 def normalize_char(char_img: np.ndarray, size: int = CHAR_SIZE) -> np.ndarray:
-    """Centre le caractère dans un carré (padding, ratio conservé) puis le redimensionne en size x size, float32 dans [0, 1].
-
-    TODO : padding pour rendre carré, cv2.resize(INTER_AREA), division par 255.
-    """
-    raise NotImplementedError
+    """Centre et redimensionne un caractère en conservant ses proportions."""
+    height, width = char_img.shape
+    side = max(height, width)
+    top = (side - height) // 2
+    left = (side - width) // 2
+    square = np.zeros((side, side), dtype=char_img.dtype)
+    square[top:top + height, left:left + width] = char_img
+    return cv2.resize(square, (size, size), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
 
 
 def raw_pixel_features(char_img: np.ndarray, size: int = CHAR_SIZE) -> np.ndarray:
-    """Vecteur de pixels bruts (size*size,).
-
-    TODO : normalize_char(...).ravel()
-    """
-    raise NotImplementedError
+    return normalize_char(char_img, size).ravel()
 
 
 def hog_features(
@@ -36,17 +31,14 @@ def hog_features(
     pixels_per_cell: tuple[int, int] = (5, 5),
     cells_per_block: tuple[int, int] = (2, 2),
 ) -> np.ndarray:
-    """Descripteur HOG du caractère normalisé.
-
-    TODO : skimage.feature.hog(normalize_char(...), orientations=..., pixels_per_cell=...,
-           cells_per_block=..., block_norm="L2-Hys")
-    """
-    raise NotImplementedError
+    return hog(
+        normalize_char(char_img, size), orientations=orientations,
+        pixels_per_cell=pixels_per_cell, cells_per_block=cells_per_block,
+        block_norm="L2-Hys",
+    )
 
 
 def extract_features(chars: list[np.ndarray], kind: str = "hog", size: int = CHAR_SIZE) -> np.ndarray:
-    """Matrice de features (n_chars, d) pour kind in {"raw", "hog"}.
-
-    TODO : empiler raw_pixel_features ou hog_features.
-    """
-    raise NotImplementedError
+    """Construit une ligne de caractéristiques par caractère."""
+    extractor = {"raw": raw_pixel_features, "hog": hog_features}[kind]
+    return np.stack([extractor(char, size) for char in chars])

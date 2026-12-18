@@ -1,5 +1,5 @@
 # --- Données et modèles (volumineux, régénérables) -------------------------
-# On ignore tout le contenu de data/ et models/ mais on garde l'arborescence
+# Les données régénérables restent locales. On garde l'arborescence
 # grâce aux fichiers .gitkeep.
 /data/*
 !/data/*/
@@ -8,9 +8,9 @@
 /models/*
 !/models/.gitkeep
 
-# Sorties générées (visualisations, prédictions)
-/outputs/*
-!/outputs/.gitkeep
+# Résultats utiles versionnés. Les brouillons d'annotation restent locaux.
+/outputs/annotation_review/
+/outputs/recognition_test_onnx_refined_line_error_Cars215.png
 
 # Artefacts ultralytics
 runs/
@@ -18,6 +18,10 @@ runs/
 *.onnx
 # Exception : le détecteur entraîné (6,5 Mo) est versionné pour éviter de réentraîner
 !/models/yolov8n_plate.pt
+!/models/yolov8n_plate_grouped.pt
+!/models/svm_hog.joblib
+!/models/svm_hog_grouped.joblib
+!/models/svm_hog_tuned.joblib
 
 # Archives de dataset
 *.zip

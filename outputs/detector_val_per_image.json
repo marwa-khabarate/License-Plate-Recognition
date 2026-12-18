@@ -1,0 +1,79 @@
+{
+  "val_images": 62,
+  "images_ok": 50,
+  "images_failed": 12,
+  "failed": [
+    {
+      "stem": "Cars188",
+      "missed": 1,
+      "false_pos": 0,
+      "min_iou": 0.0
+    },
+    {
+      "stem": "Cars20",
+      "missed": 1,
+      "false_pos": 0,
+      "min_iou": 0.0
+    },
+    {
+      "stem": "Cars384",
+      "missed": 1,
+      "false_pos": 0,
+      "min_iou": 0.0
+    },
+    {
+      "stem": "Cars7",
+      "missed": 1,
+      "false_pos": 2,
+      "min_iou": 0.0
+    },
+    {
+      "stem": "Cars89",
+      "missed": 2,
+      "false_pos": 2,
+      "min_iou": 0.07
+    },
+    {
+      "stem": "Cars291",
+      "missed": 1,
+      "false_pos": 1,
+      "min_iou": 0.28
+    },
+    {
+      "stem": "Cars387",
+      "missed": 1,
+      "false_pos": 1,
+      "min_iou": 0.443
+    },
+    {
+      "stem": "Cars242",
+      "missed": 1,
+      "false_pos": 1,
+      "min_iou": 0.483
+    },
+    {
+      "stem": "Cars44",
+      "missed": 0,
+      "false_pos": 1,
+      "min_iou": 0.703
+    },
+    {
+      "stem": "Cars60",
+      "missed": 0,
+      "false_pos": 1,
+      "min_iou": 0.764
+    },
+    {
+      "stem": "Cars57",
+      "missed": 0,
+      "false_pos": 1,
+      "min_iou": 0.796
+    },
+    {
+      "stem": "Cars391",
+      "missed": 0,
+      "false_pos": 1,
+      "min_iou": 0.92
+    }
+  ]
+}

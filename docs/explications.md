@@ -437,4 +437,10 @@ En cherchant les types de plaques, nous avons remarqué des plaques identiques. 
 | Seulement les 51 images val **sans** jumelle dans train (**chiffre honnête**) | **0,863** | **0,434** |
 | Seulement les 36 images val **avec** jumelle | 1,000 | 0,619 |
 
-**Correction à faire** : refaire le découpage train/val **par groupe de doublons** (toutes les copies d'une image du même côté), puis réentraîner YOLO (environ 10 min). Il faudra faire de même pour les caractères à l'étape 3 : deux copies d'une même plaque ne doivent pas se retrouver l'une en entraînement et l'autre en test.
+**Correction appliquée.** Les métriques ci-dessus décrivent la première expérience.
+La conversion actuelle regroupe les empreintes SHA-256 identiques, puis rapproche les
+miniatures par empreinte perceptuelle et distance moyenne des couleurs. Un groupe
+entier va en entraînement, en validation ou en test. Le nouveau YOLO est entraîné
+depuis COCO. Une seule image par groupe de test est évaluée. Le classifieur de
+caractères réutilise les mêmes groupes et écarte de son entraînement les textes
+présents en validation ou en test. Les commandes figurent dans le README.

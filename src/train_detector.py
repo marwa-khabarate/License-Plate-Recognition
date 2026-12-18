@@ -48,11 +48,12 @@ def train(
     workers: int = 4,
     seed: int = 42,
     name: str = "plate",
+    weights: Path = DETECTOR_WEIGHTS,
 ) -> Path:
     """Fine-tune YOLOv8n (pré-entraîné sur COCO) sur le dataset de plaques, sur CPU.
 
-    - `epochs` : nombre maximal de passages sur les 346 images d'entraînement ;
-    - `patience` : arrêt anticipé si le score de validation (fitness = 0.1·mAP50 + 0.9·mAP50-95)
+    - `epochs` : nombre maximal de passages sur les images d'entraînement ;
+    - `patience` : arrêt anticipé si le score de validation Ultralytics
       ne s'améliore plus pendant `patience` epochs.
     """
     from ultralytics import YOLO
@@ -70,7 +71,7 @@ def train(
         workers=workers,
         seed=seed,
         deterministic=True,
-        cache="ram",  # 346 images 320x320 : quelques dizaines de Mo, accélère chaque epoch
+        cache="ram",
         project=str(RUNS_DIR),
         name=name,
         exist_ok=True,
@@ -79,18 +80,20 @@ def train(
     )
     minutes = (time.time() - t0) / 60
     best = Path(model.trainer.best)
-    shutil.copy2(best, DETECTOR_WEIGHTS)
-    print(f"[ok] entraînement terminé en {minutes:.1f} min — meilleurs poids : {DETECTOR_WEIGHTS}")
-    return DETECTOR_WEIGHTS
+    weights.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(best, weights)
+    print(f"[ok] entraînement terminé en {minutes:.1f} min — meilleurs poids : {weights}")
+    return weights
 
 
-def evaluate(weights: Path = DETECTOR_WEIGHTS, data_yaml: Path = YOLO_DIR / "data.yaml") -> dict:
-    """Évalue le détecteur sur le split val et sauvegarde les métriques dans outputs/."""
+def evaluate(weights: Path = DETECTOR_WEIGHTS, data_yaml: Path = YOLO_DIR / "data.yaml",
+             split: str = "val") -> dict:
+    """Évalue le détecteur sur le split demandé et sauvegarde les métriques."""
     from ultralytics import YOLO
 
     m = YOLO(str(weights)).val(
-        data=str(data_yaml), imgsz=IMG_SIZE, split="val", device="cpu", batch=16,
-        project=str(RUNS_DIR), name="plate_val", exist_ok=True, plots=True, verbose=False,
+        data=str(data_yaml), imgsz=IMG_SIZE, split=split, device="cpu", batch=16,
+        project=str(RUNS_DIR), name=f"plate_{split}", exist_ok=True, plots=True, verbose=False,
     )
     metrics = {
         "precision": float(m.box.mp),
@@ -99,8 +102,8 @@ def evaluate(weights: Path = DETECTOR_WEIGHTS, data_yaml: Path = YOLO_DIR / "dat
         "mAP50-95": float(m.box.map),
     }
     OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
-    (OUTPUTS_DIR / "detector_val_metrics.json").write_text(json.dumps(metrics, indent=2))
-    print("[val] " + "  ".join(f"{k}={v:.3f}" for k, v in metrics.items()))
+    (OUTPUTS_DIR / f"detector_{split}_metrics.json").write_text(json.dumps(metrics, indent=2))
+    print(f"[{split}] " + "  ".join(f"{k}={v:.3f}" for k, v in metrics.items()))
     return metrics
 
 
@@ -209,12 +212,17 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--name", default="plate")
     p.add_argument("--eval-only", action="store_true", help="Ne pas entraîner, évaluer models/yolov8n_plate.pt.")
+    p.add_argument("--weights", type=Path, default=DETECTOR_WEIGHTS, help="Poids à enregistrer ou évaluer.")
+    p.add_argument("--split", choices=["val", "test"], default="val")
     a = p.parse_args(argv)
+    if a.split == "test" and not a.eval_only:
+        p.error("--split test exige --eval-only.")
 
     if not a.eval_only:
-        train(epochs=a.epochs, patience=a.patience, batch=a.batch, workers=a.workers, name=a.name)
-    evaluate()
-    make_galleries(score_val_images())
+        train(epochs=a.epochs, patience=a.patience, batch=a.batch, workers=a.workers, name=a.name, weights=a.weights)
+    evaluate(a.weights, split=a.split)
+    if a.split == "val":
+        make_galleries(score_val_images(weights=a.weights))
     return 0
 
 

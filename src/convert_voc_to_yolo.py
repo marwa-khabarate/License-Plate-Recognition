@@ -9,7 +9,7 @@ Pour chaque image de data/raw :
     4. écriture d'un .txt YOLO : une ligne `class x_center y_center width height`,
        coordonnées normalisées dans [0, 1] par rapport à l'image 320x320.
 
-Découpage train/val 80/20, reproductible grâce à une graine fixe (`--seed`).
+Découpage train/val/test par groupes d'images similaires, reproductible avec `--seed`.
 
 Sortie :
     data/yolo/
@@ -26,6 +26,7 @@ Usage :
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import random
 import shutil
@@ -130,12 +131,55 @@ def clean_boxes(boxes: np.ndarray, w: int, h: int, min_size: float = 1.0) -> tup
 # --------------------------------------------------------------------------- #
 # Split + conversion du dataset
 # --------------------------------------------------------------------------- #
-def split_stems(stems: list[str], val_ratio: float, seed: int) -> dict[str, list[str]]:
-    """Découpage train/val reproductible : tri, puis mélange avec une graine fixe."""
-    stems = sorted(stems)
-    random.Random(seed).shuffle(stems)
-    n_val = round(len(stems) * val_ratio)
-    return {"train": sorted(stems[n_val:]), "val": sorted(stems[:n_val])}
+def group_images(image_paths: dict[str, Path]) -> dict[str, str]:
+    """Regroupe les copies exactes et les images visuellement quasi identiques."""
+    parents = {stem: stem for stem in image_paths}
+    exact = {}
+    fingerprints = []
+
+    def root(stem):
+        while parents[stem] != stem:
+            stem = parents[stem]
+        return stem
+
+    for stem, path in sorted(image_paths.items()):
+        digest = hashlib.sha256(path.read_bytes()).digest()
+        if digest in exact:
+            parents[stem] = root(exact[digest])
+            continue
+        exact[digest] = stem
+        thumb = cv2.resize(load_image(path), (32, 32), interpolation=cv2.INTER_AREA)
+        gray = cv2.cvtColor(thumb, cv2.COLOR_BGR2GRAY).astype(np.float32)
+        low = cv2.dct(gray)[:8, :8].ravel()[1:]
+        bits = np.packbits(low > np.median(low))
+        phash = int.from_bytes(bits.tobytes())
+        fingerprints.append((stem, phash, thumb.astype(np.float32)))
+
+    for i, (stem, phash, thumb) in enumerate(fingerprints):
+        for other, other_hash, other_thumb in fingerprints[:i]:
+            if (phash ^ other_hash).bit_count() <= 6 and np.mean(np.abs(thumb - other_thumb)) <= 8:
+                left, right = sorted((root(stem), root(other)))
+                parents[right] = left
+    return {stem: root(stem) for stem in parents}
+
+
+def split_stems(groups: dict[str, str], val_ratio: float, test_ratio: float, seed: int) -> dict[str, list[str]]:
+    """Sépare des groupes entiers de façon reproductible."""
+    if not (0 < val_ratio < 1 and 0 <= test_ratio < 1 - val_ratio):
+        raise ValueError("Les fractions val et test doivent laisser une part pour train.")
+    unique = sorted(set(groups.values()))
+    random.Random(seed).shuffle(unique)
+    n_val = max(1, round(len(unique) * val_ratio))
+    n_test = max(1, round(len(unique) * test_ratio)) if test_ratio else 0
+    if n_val + n_test >= len(unique):
+        raise ValueError("Nombre de groupes insuffisant pour le découpage demandé.")
+    validation = set(unique[:n_val])
+    test = set(unique[n_val:n_val + n_test])
+    splits = {"train": [], "val": [], "test": []}
+    for stem, group in sorted(groups.items()):
+        split = "val" if group in validation else "test" if group in test else "train"
+        splits[split].append(stem)
+    return splits
 
 
 def _find_image(stem: str, images_dir: Path) -> Path | None:
@@ -161,6 +205,8 @@ def write_data_yaml(out_dir: Path, names: list[str]) -> Path:
         f"nc: {len(names)}",
         f"names: {json.dumps(names)}",
     ]
+    if (out_dir / "test_unique.txt").is_file():
+        lines.append("test: test_unique.txt")
     yaml_path = out_dir / "data.yaml"
     yaml_path.write_text("\n".join(lines) + "\n")
     return yaml_path
@@ -173,8 +219,9 @@ def convert_dataset(
     size: int = IMG_SIZE,
     resize_mode: str = "letterbox",
     morph_kernel: int = YOLO_MORPH_KERNEL,
-    val_ratio: float = 0.2,
+    val_ratio: float = 0.15,
     seed: int = 42,
+    test_ratio: float = 0.2,
 ) -> dict:
     xml_paths = sorted(ann_dir.glob("*.xml"))
     if not xml_paths:
@@ -188,12 +235,13 @@ def convert_dataset(
             continue
         pairs[xp.stem] = (ip, xp)
 
-    splits = split_stems(list(pairs), val_ratio, seed)
+    groups = group_images({stem: img for stem, (img, _) in pairs.items()})
+    splits = split_stems(groups, val_ratio, test_ratio, seed)
 
     # Seuls les sous-dossiers générés par ce script sont vidés, pour éviter qu'un
     # ancien split laisse des fichiers dans le mauvais dossier (fuite train -> val).
     for kind in ("images", "labels"):
-        for split in ("train", "val"):
+        for split in splits:
             d = out_dir / kind / split
             if d.exists():
                 shutil.rmtree(d)
@@ -243,22 +291,35 @@ def convert_dataset(
             stats["images"] += 1
             stats["boxes"] += len(label_lines)
             stats["empty"] += int(not label_lines)
-            meta[stem] = {"split": split, "source_image": img_path.name, "resize": rmeta.to_dict()}
+            meta[stem] = {
+                "split": split, "group": groups[stem], "source_image": img_path.name,
+                "resize": rmeta.to_dict(),
+            }
+
+    test_manifest = out_dir / "test_unique.txt"
+    test_representatives = sorted({groups[stem] for stem in splits["test"]})
+    if test_representatives:
+        test_manifest.write_text(
+            "".join(f"./images/test/{stem}.png\n" for stem in test_representatives), encoding="utf-8",
+        )
+    elif test_manifest.exists():
+        test_manifest.unlink()
 
     yaml_path = write_data_yaml(out_dir, [n for n, _ in sorted(CLASSES.items(), key=lambda kv: kv[1])])
     summary = {
         "config": {
             "size": size, "resize_mode": resize_mode, "morph_kernel": morph_kernel,
-            "val_ratio": val_ratio, "seed": seed, "classes": CLASSES,
+            "val_ratio": val_ratio, "test_ratio": test_ratio, "seed": seed, "classes": CLASSES,
         },
         "counts": {s: len(v) for s, v in splits.items()},
+        "group_counts": {split: len({groups[stem] for stem in stems}) for split, stems in splits.items()},
         "stats": stats,
         "images": meta,
     }
     (out_dir / "meta.json").write_text(json.dumps(summary, indent=1))
 
     print(
-        f"[ok] {stats['images']} images ({summary['counts']['train']} train / {summary['counts']['val']} val), "
+        f"[ok] {stats['images']} images ({summary['counts']['train']} train / {summary['counts']['val']} val / {summary['counts']['test']} test), "
         f"{stats['boxes']} boîtes, {stats['empty']} images sans boîte, "
         f"{stats['dropped_boxes']} boîtes dégénérées retirées, "
         f"{stats['size_mismatch']} écarts de taille XML/image"
@@ -278,10 +339,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--resize-mode", choices=["letterbox", "stretch"], default="letterbox")
     p.add_argument("--morph-kernel", type=int, default=YOLO_MORPH_KERNEL,
                    help="Noyau impair d'ouverture/fermeture (1 = désactivé, défaut ; voir docs/explications.md).")
-    p.add_argument("--val-ratio", type=float, default=0.2)
+    p.add_argument("--val-ratio", type=float, default=0.15)
+    p.add_argument("--test-ratio", type=float, default=0.20)
     p.add_argument("--seed", type=int, default=42)
     a = p.parse_args(argv)
-    convert_dataset(a.images, a.annotations, a.out, a.size, a.resize_mode, a.morph_kernel, a.val_ratio, a.seed)
+    convert_dataset(a.images, a.annotations, a.out, a.size, a.resize_mode, a.morph_kernel, a.val_ratio, a.seed, a.test_ratio)
     return 0
 
 
